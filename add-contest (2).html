@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Add Contest">
+<title>Add Contest — FHS Athletics</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #CC0000;
+  --red-dark: #a50000;
+  --red-light: #fff0f0;
+  --charcoal: #1e1e1e;
+  --gray: #6b6b6b;
+  --gray-light: #f4f4f2;
+  --border: #e0deda;
+  --green: #1e6b2e;
+  --green-light: #edf7ef;
+  --bg: #fafaf8;
+  --card: #ffffff;
+  --text: #1e1e1e;
+  --muted: #6b6b6b;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+.app-header {
+  background: var(--red);
+  padding: 14px 18px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.header-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+.header-text h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.header-text p {
+  font-size: 11px;
+  color: rgba(255,255,255,0.7);
+  margin-top: 1px;
+  font-weight: 500;
+}
+.progress-track {
+  height: 3px;
+  background: rgba(255,255,255,0.25);
+  position: relative;
+}
+.progress-fill {
+  height: 3px;
+  background: #fff;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.content {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.step { display: none; animation: fadeIn 0.25s ease; }
+.step.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.step-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 4px;
+}
+.step-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--charcoal);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.field-group {
+  margin-bottom: 14px;
+}
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+input[type=text], input[type=date], input[type=time], select, textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--card);
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(204,0,0,0.08);
+}
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.radio-group {
+  display: flex;
+  gap: 8px;
+}
+.radio-btn {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray);
+  background: var(--card);
+  transition: all 0.15s;
+  user-select: none;
+}
+.radio-btn.selected {
+  border-color: var(--red);
+  background: var(--red-light);
+  color: var(--red);
+}
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.checklist-item:last-child { border-bottom: none; }
+.check-box {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  background: var(--card);
+}
+.check-box.checked {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.check-box.checked::after { content: '✓'; font-size: 13px; font-weight: 700; }
+.checklist-label { font-size: 14px; font-weight: 500; color: var(--text); }
+.notify-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.notify-row:last-child { border-bottom: none; }
+.notify-name { font-size: 14px; font-weight: 500; }
+.toggle-wrap {
+  display: flex;
+  gap: 6px;
+}
+.tog-btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--gray-light);
+  color: var(--gray);
+  transition: all 0.15s;
+}
+.tog-btn.yes-active {
+  background: var(--green-light);
+  border-color: var(--green);
+  color: var(--green);
+}
+.tog-btn.no-active {
+  background: #f5f5f5;
+  border-color: #999;
+  color: #555;
+}
+.btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  margin-top: 6px;
+  transition: all 0.15s;
+}
+.btn-primary {
+  background: var(--red);
+  color: #fff;
+}
+.btn-primary:active { background: var(--red-dark); transform: scale(0.99); }
+.btn-secondary {
+  background: transparent;
+  color: var(--gray);
+  border: 1.5px solid var(--border);
+  margin-top: 8px;
+}
+.btn-primary:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+.output-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--gray-light);
+  border-bottom: 1px solid var(--border);
+}
+.output-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+.copy-btn {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--gray);
+  transition: all 0.15s;
+}
+.copy-btn.copied {
+  background: var(--green-light);
+  border-color: var(--green);
+  color: var(--green);
+}
+.output-body {
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.loading-msg {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--gray);
+  font-size: 15px;
+}
+.spinner {
+  display: inline-block;
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-msg {
+  background: #fff0f0;
+  border: 1px solid #ffcccc;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  color: #a50000;
+  margin-bottom: 12px;
+}
+.section-divider {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin: 16px 0 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-icon">📅</div>
+  <div class="header-text">
+    <h1>Add a Contest</h1>
+    <p>FHS Athletics · Contest Management</p>
+  </div>
+</div>
+<div class="progress-track">
+  <div class="progress-fill" id="progressBar" style="width:25%"></div>
+</div>
+
+<div class="content">
+
+  <!-- STEP 1: Contest Details -->
+  <div class="step active" id="step1">
+    <div class="step-label">Step 1 of 4</div>
+    <div class="step-title">Contest Details</div>
+    <div class="field-group">
+      <label>Sport</label>
+      <input type="text" id="sport" placeholder="e.g. Boys Basketball">
+    </div>
+    <div class="field-group">
+      <label>Level</label>
+      <div class="radio-group">
+        <div class="radio-btn" onclick="selectRadio('level','Varsity',this)">Varsity</div>
+        <div class="radio-btn" onclick="selectRadio('level','JV',this)">JV</div>
+        <div class="radio-btn" onclick="selectRadio('level','Freshman',this)">Freshman</div>
+        <div class="radio-btn" onclick="selectRadio('level','All Levels',this)">All</div>
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field-group">
+        <label>Date</label>
+        <input type="date" id="date">
+      </div>
+      <div class="field-group">
+        <label>Start Time</label>
+        <input type="time" id="time">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Opponent</label>
+      <input type="text" id="opponent" placeholder="e.g. Carmel High School">
+    </div>
+    <div class="field-group">
+      <label>Location</label>
+      <div class="radio-group" style="margin-bottom:8px">
+        <div class="radio-btn" onclick="selectRadio('location','Home',this)">Home</div>
+        <div class="radio-btn" onclick="selectRadio('location','Away',this)">Away</div>
+        <div class="radio-btn" onclick="selectRadio('location','Neutral',this)">Neutral</div>
+      </div>
+      <input type="text" id="venue" placeholder="Venue name (if away/neutral)">
+    </div>
+    <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+  </div>
+
+  <!-- STEP 2: Systems Checklist -->
+  <div class="step" id="step2">
+    <div class="step-label">Step 2 of 4</div>
+    <div class="step-title">System Updates</div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Confirm each scheduling system has been updated before notifying stakeholders.</p>
+    <div class="card">
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">EventLink — contest added to master schedule</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">GoFan — ticketing activated for new contest</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">Facility booked and confirmed on master calendar</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">Officials contract requested / assigned</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">Transportation arranged (if away)</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">Worker / supervisor assignments updated</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="checklist-label">FHS Athletics website / public calendar updated</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+    <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+  </div>
+
+  <!-- STEP 3: Who to Notify -->
+  <div class="step" id="step3">
+    <div class="step-label">Step 3 of 4</div>
+    <div class="step-title">Notifications</div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Select who needs to be notified about this new contest.</p>
+    <div class="card" id="notifyList">
+      <!-- populated by JS -->
+    </div>
+    <button class="btn btn-primary" id="generateBtn" onclick="generateNotifications()">Generate Notifications →</button>
+    <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+  </div>
+
+  <!-- STEP 4: Output -->
+  <div class="step" id="step4">
+    <div class="step-label">Step 4 of 4</div>
+    <div class="step-title">Notifications Ready</div>
+    <div id="outputArea">
+      <div class="loading-msg"><span class="spinner"></span>Generating notifications…</div>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:16px" onclick="resetTool()">↺ Start Over</button>
+  </div>
+
+</div>
+
+<script>
+const ROLES = [
+  'Head Coach',
+  'Assistant Coach(es)',
+  'Athletic Director / Co-AD',
+  'Principal',
+  'Registrar / Eligibility',
+  'Transportation',
+  'Facilities / Maintenance',
+  'Booster Club',
+  'Game Day Workers',
+  'Media / Social Media'
+];
+
+let formData = {
+  sport: '', level: '', date: '', time: '', opponent: '', location: '', venue: ''
+};
+let selections = {};
+let currentStep = 1;
+
+// Init notify list
+function buildNotifyList() {
+  const list = document.getElementById('notifyList');
+  list.innerHTML = '';
+  ROLES.forEach(role => {
+    if (!(role in selections)) selections[role] = 'yes';
+    const row = document.createElement('div');
+    row.className = 'notify-row';
+    row.innerHTML = `
+      <span class="notify-name">${role}</span>
+      <div class="toggle-wrap">
+        <button class="tog-btn ${selections[role]==='yes'?'yes-active':''}" onclick="setToggle('${role}','yes',this)">Notify</button>
+        <button class="tog-btn ${selections[role]==='no'?'no-active':''}" onclick="setToggle('${role}','no',this)">Skip</button>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+function setToggle(role, val, btn) {
+  selections[role] = val;
+  const wrap = btn.parentElement;
+  wrap.querySelectorAll('.tog-btn').forEach(b => { b.classList.remove('yes-active','no-active'); });
+  btn.classList.add(val === 'yes' ? 'yes-active' : 'no-active');
+}
+
+function selectRadio(field, val, el) {
+  formData[field] = val;
+  el.parentElement.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleCheck(el) {
+  const box = el.querySelector('.check-box');
+  box.classList.toggle('checked');
+}
+
+function goStep(n) {
+  if (n === 2) {
+    formData.sport = document.getElementById('sport').value.trim();
+    formData.date = document.getElementById('date').value;
+    formData.time = document.getElementById('time').value;
+    formData.opponent = document.getElementById('opponent').value.trim();
+    formData.venue = document.getElementById('venue').value.trim();
+  }
+  if (n === 3) buildNotifyList();
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  currentStep = n;
+  const pct = (n / 4) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  window.scrollTo(0,0);
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(m)-1]} ${parseInt(day)}, ${y}`;
+}
+function formatTime(t) {
+  if (!t) return '';
+  const [h,m] = t.split(':');
+  const hr = parseInt(h);
+  return `${hr > 12 ? hr-12 : (hr===0?12:hr)}:${m} ${hr >= 12 ? 'PM' : 'AM'}`;
+}
+
+async function generateNotifications() {
+  goStep(4);
+  const toNotify = ROLES.filter(r => selections[r] === 'yes');
+  const loc = formData.location === 'Home'
+    ? 'at Fishers High School'
+    : formData.venue
+      ? `at ${formData.venue} (Away)`
+      : `Away vs. ${formData.opponent}`;
+  const dateStr = formatDate(formData.date);
+  const timeStr = formatTime(formData.time);
+
+  const prompt = `You are an athletic director at Fishers High School (FHS) in Fishers, Indiana. A new contest has been added and you need to send brief, professional notifications.
+
+Contest details:
+- Sport: ${formData.sport} (${formData.level})
+- Date: ${dateStr}
+- Time: ${timeStr}
+- Opponent: ${formData.opponent}
+- Location: ${loc}
+
+Write a short, professional notification for each of the following roles. Keep each message 2-4 sentences. Be specific and action-oriented. After the role messages, write a Facebook post and an X/Twitter post.
+
+Roles to notify: ${toNotify.join(', ')}
+
+Format your response as JSON only, no markdown, like this:
+{
+  "notifications": [
+    {"role": "Head Coach", "message": "..."},
+    ...
+  ],
+  "facebook": "...",
+  "twitter": "..."
+}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content[0].text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(text);
+    renderOutput(parsed);
+  } catch(e) {
+    document.getElementById('outputArea').innerHTML = `<div class="error-msg">⚠️ Could not generate notifications. Check your connection and try again.</div><button class="btn btn-secondary" onclick="goStep(3)">← Back</button>`;
+  }
+}
+
+function renderOutput(data) {
+  let html = '';
+  data.notifications.forEach(n => {
+    const id = 'msg_' + Math.random().toString(36).slice(2);
+    html += `<div class="output-card">
+      <div class="output-header">
+        <span class="output-label">${n.role}</span>
+        <button class="copy-btn" onclick="copyText('${id}', this)">Copy</button>
+      </div>
+      <div class="output-body" id="${id}">${n.message}</div>
+    </div>`;
+  });
+  html += '<div class="section-divider">Social Media</div>';
+  ['facebook','twitter'].forEach(type => {
+    const id = 'social_' + type;
+    const label = type === 'facebook' ? 'Facebook Post' : 'X / Twitter Post';
+    html += `<div class="output-card">
+      <div class="output-header">
+        <span class="output-label">${label}</span>
+        <button class="copy-btn" onclick="copyText('${id}', this)">Copy</button>
+      </div>
+      <div class="output-body" id="${id}">${data[type]}</div>
+    </div>`;
+  });
+  document.getElementById('outputArea').innerHTML = html;
+}
+
+function copyText(id, btn) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function resetTool() {
+  formData = { sport:'', level:'', date:'', time:'', opponent:'', location:'', venue:'' };
+  selections = {};
+  document.querySelectorAll('input[type=text], input[type=date], input[type=time]').forEach(i => i.value='');
+  document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.check-box').forEach(b => b.classList.remove('checked'));
+  goStep(1);
+}
+
+buildNotifyList();
+</script>
+</body>
+</html>
